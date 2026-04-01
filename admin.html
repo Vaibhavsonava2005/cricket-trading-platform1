@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Cricket Trading</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+        .card-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="admin-panel" class="container mx-auto px-6 py-8"></div>
+
+    <script>
+        const API_BASE_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3001/api' 
+            : '/api';
+        
+        async function apiRequest(endpoint, options = {}) {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers,
+                },
+            });
+            
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.error);
+            }
+            
+            return response.json();
+        }
+
+        async function loadAdminPanel() {
+            const stats = await apiRequest('/admin/stats');
+            const pendingDeposits = await apiRequest('/admin/deposits/pending');
+            const pendingWithdrawals = await apiRequest('/admin/withdrawals/pending');
+            const users = await apiRequest('/admin/users');
+
+            document.getElementById('admin-panel').innerHTML = `
+                <div class="mb-8">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-3xl font-bold">Admin Panel</h1>
+                        <button onclick="window.location.href='/'" class="btn-success">Back to Dashboard</button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="card-glass p-6">
+                        <p class="text-gray-400 text-sm mb-2">Total Users</p>
+                        <p class="text-3xl font-bold">${stats.stats.totalUsers}</p>
+                    </div>
+                    <div class="card-glass p-6">
+                        <p class="text-gray-400 text-sm mb-2">Total Bets</p>
+                        <p class="text-3xl font-bold">${stats.stats.totalBets}</p>
+                    </div>
+                    <div class="card-glass p-6">
+                        <p class="text-gray-400 text-sm mb-2">Pending Deposits</p>
+                        <p class="text-3xl font-bold text-yellow-400">${stats.stats.pendingDeposits}</p>
+                    </div>
+                    <div class="card-glass p-6">
+                        <p class="text-gray-400 text-sm mb-2">Total Revenue</p>
+                        <p class="text-3xl font-bold text-green-400">₹${stats.stats.totalRevenue.toFixed(2)}</p>
+                    </div>
+                </div>
+
+                <!-- Pending Deposits -->
+                <div class="card-glass p-6 mb-8">
+                    <h2 class="text-2xl font-bold mb-4">Pending Deposits</h2>
+                    ${pendingDeposits.deposits.length > 0 ? `
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left p-3">User</th>
+                                    <th class="text-left p-3">Amount</th>
+                                    <th class="text-left p-3">Date</th>
+                                    <th class="text-left p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${pendingDeposits.deposits.map(d => `
+                                    <tr class="border-b border-gray-800">
+                                        <td class="p-3">${d.username} (${d.email})</td>
+                                        <td class="p-3">₹${parseFloat(d.amount).toFixed(2)}</td>
+                                        <td class="p-3">${new Date(d.created_at).toLocaleString()}</td>
+                                        <td class="p-3">
+                                            <button onclick="approveDeposit(${d.id})" class="btn-success mr-2">Approve</button>
+                                            <button onclick="rejectDeposit(${d.id})" class="btn-danger">Reject</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    ` : '<p class="text-gray-400">No pending deposits</p>'}
+                </div>
+
+                <!-- Pending Withdrawals -->
+                <div class="card-glass p-6 mb-8">
+                    <h2 class="text-2xl font-bold mb-4">Pending Withdrawals</h2>
+                    ${pendingWithdrawals.withdrawals.length > 0 ? `
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left p-3">User</th>
+                                    <th class="text-left p-3">Amount</th>
+                                    <th class="text-left p-3">Bank Details</th>
+                                    <th class="text-left p-3">Date</th>
+                                    <th class="text-left p-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${pendingWithdrawals.withdrawals.map(w => `
+                                    <tr class="border-b border-gray-800">
+                                        <td class="p-3">${w.username} (${w.email})</td>
+                                        <td class="p-3">₹${parseFloat(w.amount).toFixed(2)}</td>
+                                        <td class="p-3">${w.bank_details}</td>
+                                        <td class="p-3">${new Date(w.created_at).toLocaleString()}</td>
+                                        <td class="p-3">
+                                            <button onclick="approveWithdrawal(${w.id})" class="btn-success mr-2">Approve</button>
+                                            <button onclick="rejectWithdrawal(${w.id})" class="btn-danger">Reject</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    ` : '<p class="text-gray-400">No pending withdrawals</p>'}
+                </div>
+
+                <!-- All Users -->
+                <div class="card-glass p-6">
+                    <h2 class="text-2xl font-bold mb-4">All Users</h2>
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left p-3">Username</th>
+                                <th class="text-left p-3">Email</th>
+                                <th class="text-left p-3">Balance</th>
+                                <th class="text-left p-3">Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${users.users.map(u => `
+                                <tr class="border-b border-gray-800">
+                                    <td class="p-3">${u.username}</td>
+                                    <td class="p-3">${u.email}</td>
+                                    <td class="p-3">₹${parseFloat(u.balance).toFixed(2)}</td>
+                                    <td class="p-3">${new Date(u.created_at).toLocaleString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function approveDeposit(depositId) {
+            try {
+                await apiRequest(`/admin/deposits/${depositId}/approve`, { method: 'PUT' });
+                alert('Deposit approved!');
+                loadAdminPanel();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function rejectDeposit(depositId) {
+            try {
+                await apiRequest(`/admin/deposits/${depositId}/reject`, { method: 'PUT' });
+                alert('Deposit rejected!');
+                loadAdminPanel();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function approveWithdrawal(withdrawalId) {
+            try {
+                await apiRequest(`/admin/withdrawals/${withdrawalId}/approve`, { method: 'PUT' });
+                alert('Withdrawal approved!');
+                loadAdminPanel();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function rejectWithdrawal(withdrawalId) {
+            try {
+                await apiRequest(`/admin/withdrawals/${withdrawalId}/reject`, { method: 'PUT' });
+                alert('Withdrawal rejected!');
+                loadAdminPanel();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // Check if user is admin
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.isAdmin) {
+            alert('Access denied. Admin only.');
+            window.location.href = '/';
+        } else {
+            loadAdminPanel();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Trading Platform</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .cricket-theme {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0a0e27 100%);
+        }
+
+        .card-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .card-glass:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff3366 0%, #ff6633 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 51, 102, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #ff3366 0%, #ff6633 100%);
+        }
+
+        .odds-box {
+            background: rgba(66, 153, 225, 0.15);
+            border: 1px solid rgba(66, 153, 225, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .odds-box:hover {
+            background: rgba(66, 153, 225, 0.25);
+            transform: scale(1.05);
+        }
+
+        .odds-box-lay {
+            background: rgba(236, 64, 122, 0.15);
+            border: 1px solid rgba(236, 64, 122, 0.3);
+        }
+
+        .odds-box-lay:hover {
+            background: rgba(236, 64, 122, 0.25);
+        }
+
+        .live-badge {
+            background: #ff3366;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, rgba(66, 153, 225, 0.2) 0%, rgba(99, 102, 241, 0.2) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #ff3366;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-button {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab-button:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .tab-button.active {
+            color: #ff3366;
+            border-bottom-color: #ff3366;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0a0e27 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // API Base URL - automatically uses production URL when deployed
+        const API_BASE_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3001/api' 
+            : '/api';
+
+        // API Helper Functions
+        const api = {
+            async request(endpoint, options = {}) {
+                const token = localStorage.getItem('token');
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...(token && { 'Authorization': `Bearer ${token}` }),
+                    ...options.headers,
+                };
+
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    ...options,
+                    headers,
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Something went wrong');
+                }
+
+                return data;
+            },
+
+            auth: {
+                signup: (userData) => api.request('/auth/signup', {
+                    method: 'POST',
+                    body: JSON.stringify(userData),
+                }),
+                login: (credentials) => api.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(credentials),
+                }),
+            },
+
+            matches: {
+                getLive: () => api.request('/matches/live'),
+                getUpcoming: () => api.request('/matches/upcoming'),
+                getDetails: (matchId) => api.request(`/matches/${matchId}`),
+            },
+
+            bets: {
+                place: (betData) => api.request('/bets/place', {
+                    method: 'POST',
+                    body: JSON.stringify(betData),
+                }),
+                getMyBets: (status) => api.request(`/bets/my-bets${status ? `?status=${status}` : ''}`),
+            },
+
+            wallet: {
+                getBalance: () => api.request('/wallet/balance'),
+                deposit: (amount) => api.request('/wallet/deposit', {
+                    method: 'POST',
+                    body: JSON.stringify({ amount }),
+                }),
+                withdraw: (amount, bankDetails) => api.request('/wallet/withdraw', {
+                    method: 'POST',
+                    body: JSON.stringify({ amount, bankDetails }),
+                }),
+                getTransactions: () => api.request('/wallet/transactions'),
+            },
+
+            admin: {
+                getUsers: () => api.request('/admin/users'),
+                getStats: () => api.request('/admin/stats'),
+                getPendingDeposits: () => api.request('/admin/deposits/pending'),
+                getPendingWithdrawals: () => api.request('/admin/withdrawals/pending'),
+                approveDeposit: (depositId) => api.request(`/admin/deposits/${depositId}/approve`, { method: 'PUT' }),
+                rejectDeposit: (depositId) => api.request(`/admin/deposits/${depositId}/reject`, { method: 'PUT' }),
+                approveWithdrawal: (withdrawalId) => api.request(`/admin/withdrawals/${withdrawalId}/approve`, { method: 'PUT' }),
+                rejectWithdrawal: (withdrawalId) => api.request(`/admin/withdrawals/${withdrawalId}/reject`, { method: 'PUT' }),
+                getAllBets: (status) => api.request(`/admin/bets${status ? `?status=${status}` : ''}`),
+                settleBet: (betId, result) => api.request(`/admin/bets/${betId}/settle`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ result }),
+                }),
+            },
+        };
+
+        // Auth Components
+        function LoginForm({ onSwitch, onLogin }) {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const response = await api.auth.login({ email, password });
+                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                    onLogin(response.user);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="max-w-md mx-auto mt-20">
+                    <div className="card-glass p-8">
+                        <h2 className="text-3xl font-bold mb-6 text-center bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent">
+                            Welcome Back
+                        </h2>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {error && (
+                                <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded">
+                                    {error}
+                                </div>
+                            )}
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    className="input-field"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="Enter your email"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    className="input-field"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Enter your password"
+                                    required
+                                />
+                            </div>
+                            <button type="submit" className="btn-primary w-full" disabled={loading}>
+                                {loading ? 'Logging in...' : 'Login'}
+                            </button>
+                        </form>
+                        <p className="text-center mt-4 text-sm text-gray-400">
+                            Don't have an account?{' '}
+                            <button onClick={onSwitch} className="text-blue-400 hover:text-blue-300">
+                                Sign up
+                            </button>
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        function SignupForm({ onSwitch, onLogin }) {
+            const [username, setUsername] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const response = await api.auth.signup({ username, email, password });
+                    localStorage.setItem('token', response.token);
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                    onLogin(response.user);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="max-w-md mx-auto mt-20">
+                    <div className="card-glass p-8">
+                        <h2 className="text-3xl font-bold mb-6 text-center bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent">
+                            Create Account
+                        </h2>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {error && (
+                                <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-3 rounded">
+                                    {error}
+                                </div>
+                            )}
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Username</label>
+                                <input
+                                    type="text"
+                                    className="input-field"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="Choose a username"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Email</label>
+                                <input
+                                    type="email"
+                                    className="input-field"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder="Enter your email"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-2">Password</label>
+                                <input
+                                    type="password"
+                                    className="input-field"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Create a password (min 6 characters)"
+                                    required
+                                    minLength={6}
+                                />
+                            </div>
+                            <button type="submit" className="btn-primary w-full" disabled={loading}>
+                                {loading ? 'Creating account...' : 'Sign Up'}
+                            </button>
+                        </form>
+                        <p className="text-center mt-4 text-sm text-gray-400">
+                            Already have an account?{' '}
+                            <button onClick={onSwitch} className="text-blue-400 hover:text-blue-300">
+                                Login
+                            </button>
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Match Components
+        function MatchCard({ match, onClick }) {
+            const team1 = match.teams?.[0] || 'Team 1';
+            const team2 = match.teams?.[1] || 'Team 2';
+            const score1 = match.score?.[0];
+            const score2 = match.score?.[1];
+
+            return (
+                <div className="card-glass p-6 cursor-pointer" onClick={() => onClick(match)}>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-xl font-bold">{match.matchType?.toUpperCase() || 'MATCH'}</h3>
+                        {match.status === 'Live' && <span className="live-badge">LIVE</span>}
+                    </div>
+                    
+                    <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                            <span className="font-semibold">{team1}</span>
+                            {score1 && (
+                                <div className="score-display">
+                                    <span className="text-2xl font-bold">{score1.r}/{score1.w}</span>
+                                    <span className="text-sm ml-2">({score1.o} ov)</span>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="flex justify-between items-center">
+                            <span className="font-semibold">{team2}</span>
+                            {score2 && (
+                                <div className="score-display">
+                                    <span className="text-2xl font-bold">{score2.r}/{score2.w}</span>
+                                    <span className="text-sm ml-2">({score2.o} ov)</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-gray-600">
+                        <p className="text-sm text-gray-400">{match.venue}</p>
+                    </div>
+
+                    {match.odds && (
+                        <div className="mt-4 grid grid-cols-2 gap-4">
+                            <div className="odds-box">
+                                <p className="text-xs text-gray-400 mb-1">BACK</p>
+                                <p className="text-lg font-bold">{match.odds.matchOdds?.[team1]?.back?.toFixed(2) || '-'}</p>
+                            </div>
+                            <div className="odds-box odds-box-lay">
+                                <p className="text-xs text-gray-400 mb-1">LAY</p>
+                                <p className="text-lg font-bold">{match.odds.matchOdds?.[team1]?.lay?.toFixed(2) || '-'}</p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Continue in next part...
+
+        function MatchDetailModal({ match, onClose, onPlaceBet }) {
+            const [betType, setBetType] = useState('matchOdds');
+            const [selection, setSelection] = useState('');
+            const [odds, setOdds] = useState('');
+            const [stake, setStake] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handlePlaceBet = async () => {
+                if (!selection || !odds || !stake) {
+                    alert('Please fill all fields');
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    await onPlaceBet({
+                        matchId: match.id,
+                        matchName: match.name,
+                        betType,
+                        selection,
+                        odds: parseFloat(odds),
+                        stake: parseFloat(stake),
+                    });
+                    onClose();
+                } catch (err) {
+                    alert(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold">{match.name}</h2>
+                            <button onClick={onClose} className="text-2xl">&times;</button>
+                        </div>
+
+                        <div className="mb-6">
+                            <div className="flex gap-2 mb-4">
+                                <button 
+                                    className={`tab-button ${betType === 'matchOdds' ? 'active' : ''}`}
+                                    onClick={() => setBetType('matchOdds')}
+                                >
+                                    Match Odds
+                                </button>
+                                <button 
+                                    className={`tab-button ${betType === 'bookmaker' ? 'active' : ''}`}
+                                    onClick={() => setBetType('bookmaker')}
+                                >
+                                    Bookmaker
+                                </button>
+                                <button 
+                                    className={`tab-button ${betType === 'fancy' ? 'active' : ''}`}
+                                    onClick={() => setBetType('fancy')}
+                                >
+                                    Fancy
+                                </button>
+                            </div>
+
+                            {betType === 'matchOdds' && match.odds?.matchOdds && (
+                                <div className="grid grid-cols-2 gap-4">
+                                    {Object.entries(match.odds.matchOdds).map(([team, oddsData]) => (
+                                        <div key={team} className="space-y-2">
+                                            <p className="font-semibold">{team}</p>
+                                            <button 
+                                                className="odds-box w-full"
+                                                onClick={() => {
+                                                    setSelection(team);
+                                                    setOdds(oddsData.back);
+                                                }}
+                                            >
+                                                <p className="text-xs">BACK</p>
+                                                <p className="text-lg font-bold">{oddsData.back?.toFixed(2)}</p>
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {betType === 'bookmaker' && match.odds?.bookmaker && (
+                                <div className="grid grid-cols-2 gap-4">
+                                    {Object.entries(match.odds.bookmaker).map(([team, oddsData]) => (
+                                        <div key={team} className="space-y-2">
+                                            <p className="font-semibold">{team}</p>
+                                            <button 
+                                                className="odds-box w-full"
+                                                onClick={() => {
+                                                    setSelection(team);
+                                                    setOdds(oddsData.back);
+                                                }}
+                                            >
+                                                <p className="text-xs">BACK</p>
+                                                <p className="text-lg font-bold">{oddsData.back}</p>
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {betType === 'fancy' && match.odds?.fancy && (
+                                <div className="space-y-2">
+                                    {Object.entries(match.odds.fancy).map(([market, oddsData]) => (
+                                        <div key={market} className="grid grid-cols-2 gap-2">
+                                            <button 
+                                                className="odds-box"
+                                                onClick={() => {
+                                                    setSelection(`${market} - YES`);
+                                                    setOdds(oddsData.yes);
+                                                }}
+                                            >
+                                                <p className="text-xs">{market.replace(/_/g, ' ').toUpperCase()}</p>
+                                                <p className="text-lg font-bold">YES {oddsData.yes}</p>
+                                            </button>
+                                            <button 
+                                                className="odds-box odds-box-lay"
+                                                onClick={() => {
+                                                    setSelection(`${market} - NO`);
+                                                    setOdds(oddsData.no);
+                                                }}
+                                            >
+                                                <p className="text-xs">{market.replace(/_/g, ' ').toUpperCase()}</p>
+                                                <p className="text-lg font-bold">NO {oddsData.no}</p>
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {selection && (
+                            <div className="card-glass p-4 space-y-4">
+                                <h3 className="font-bold">Place Bet</h3>
+                                <div>
+                                    <label className="block text-sm mb-2">Selection</label>
+                                    <input 
+                                        type="text" 
+                                        className="input-field"
+                                        value={selection}
+                                        readOnly
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm mb-2">Odds</label>
+                                    <input 
+                                        type="number" 
+                                        className="input-field"
+                                        value={odds}
+                                        onChange={(e) => setOdds(e.target.value)}
+                                        step="0.01"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm mb-2">Stake (₹)</label>
+                                    <input 
+                                        type="number" 
+                                        className="input-field"
+                                        value={stake}
+                                        onChange={(e) => setStake(e.target.value)}
+                                        placeholder="Enter stake amount"
+                                    />
+                                </div>
+                                {stake && odds && (
+                                    <div className="bg-green-500/20 border border-green-500/50 p-3 rounded">
+                                        <p className="text-sm">Potential Win: <span className="font-bold">₹{(stake * odds).toFixed(2)}</span></p>
+                                    </div>
+                                )}
+                                <button 
+                                    onClick={handlePlaceBet}
+                                    className="btn-primary w-full"
+                                    disabled={loading}
+                                >
+                                    {loading ? 'Placing Bet...' : 'Place Bet'}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Dashboard Components
+        function Dashboard({ user }) {
+            const [activeTab, setActiveTab] = useState('live');
+            const [activeSport, setActiveSport] = useState('cricket');
+            const [liveMatches, setLiveMatches] = useState([]);
+            const [upcomingMatches, setUpcomingMatches] = useState([]);
+            const [selectedMatch, setSelectedMatch] = useState(null);
+            const [balance, setBalance] = useState(user.balance);
+            const [showWallet, setShowWallet] = useState(false);
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                loadMatches();
+                loadBalance();
+                
+                const interval = setInterval(() => {
+                    if (activeTab === 'live') {
+                        loadMatches();
+                    }
+                }, 10000);
+
+                return () => clearInterval(interval);
+            }, [activeTab]);
+
+            const loadMatches = async () => {
+                try {
+                    const live = await api.matches.getLive();
+                    setLiveMatches(live.matches || []);
+
+                    const upcoming = await api.matches.getUpcoming();
+                    setUpcomingMatches(upcoming.matches || []);
+                } catch (err) {
+                    console.error('Error loading matches:', err);
+                }
+            };
+
+            const loadBalance = async () => {
+                try {
+                    const data = await api.wallet.getBalance();
+                    setBalance(data.balance);
+                } catch (err) {
+                    console.error('Error loading balance:', err);
+                }
+            };
+
+            const handlePlaceBet = async (betData) => {
+                try {
+                    await api.bets.place(betData);
+                    alert('Bet placed successfully!');
+                    loadBalance();
+                } catch (err) {
+                    throw err;
+                }
+            };
+
+            const handleLogout = () => {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.reload();
+            };
+
+            const currentMatches = activeTab === 'live' ? liveMatches : upcomingMatches;
+
+            return (
+                <div className="min-h-screen">
+                    {/* Header */}
+                    <header className="card-glass border-b border-gray-700">
+                        <div className="container mx-auto px-6 py-4">
+                            <div className="flex justify-between items-center">
+                                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-600 bg-clip-text text-transparent">
+                                    🏏 Cricket Trading
+                                </h1>
+                                <div className="flex items-center gap-4">
+                                    <div className="balance-card">
+                                        <p className="text-sm">Balance</p>
+                                        <p className="text-2xl font-bold">₹{parseFloat(balance).toFixed(2)}</p>
+                                    </div>
+                                    <button onClick={() => setShowWallet(true)} className="btn-secondary">
+                                        Wallet
+                                    </button>
+                                    {user.isAdmin && (
+                                        <button onClick={() => window.location.href = '/admin.html'} className="btn-secondary">
+                                            Admin
+                                        </button>
+                                    )}
+                                    <button onClick={handleLogout} className="btn-secondary">
+                                        Logout
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Sport Navigation */}
+                    <nav className="container mx-auto px-6 py-4">
+                        <div className="flex gap-4 overflow-x-auto scrollbar-hide">
+                            {['cricket', 'football', 'tennis'].map(sport => (
+                                <div 
+                                    key={sport}
+                                    className={`nav-item ${activeSport === sport ? 'active' : ''}`}
+                                    onClick={() => setActiveSport(sport)}
+                                >
+                                    <span className="text-2xl">
+                                        {sport === 'cricket' && '🏏'}
+                                        {sport === 'football' && '⚽'}
+                                        {sport === 'tennis' && '🎾'}
+                                    </span>
+                                    <span className="capitalize">{sport}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </nav>
+
+                    {/* Match Tabs */}
+                    <div className="container mx-auto px-6">
+                        <div className="flex gap-4 border-b border-gray-700">
+                            <button 
+                                className={`tab-button ${activeTab === 'live' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('live')}
+                            >
+                                Live Matches
+                            </button>
+                            <button 
+                                className={`tab-button ${activeTab === 'upcoming' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('upcoming')}
+                            >
+                                Upcoming
+                            </button>
+                            <button 
+                                className={`tab-button ${activeTab === 'mybets' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('mybets')}
+                            >
+                                My Bets
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Matches Grid */}
+                    <div className="container mx-auto px-6 py-6">
+                        {activeSport === 'cricket' ? (
+                            currentMatches.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {currentMatches.map((match, idx) => (
+                                        <MatchCard 
+                                            key={idx} 
+                                            match={match} 
+                                            onClick={setSelectedMatch}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="card-glass p-12 text-center">
+                                    <p className="text-gray-400 text-lg">No {activeTab} matches available</p>
+                                </div>
+                            )
+                        ) : (
+                            <div className="card-glass p-12 text-center">
+                                <p className="text-gray-400 text-lg">Coming Soon</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Modals */}
+                    {selectedMatch && (
+                        <MatchDetailModal 
+                            match={selectedMatch}
+                            onClose={() => setSelectedMatch(null)}
+                            onPlaceBet={handlePlaceBet}
+                        />
+                    )}
+
+                    {showWallet && (
+                        <WalletModal 
+                            balance={balance}
+                            onClose={() => setShowWallet(false)}
+                            onUpdate={loadBalance}
+                        />
+                    )}
+                </div>
+            );
+        }
+
+        // Wallet Modal
+        function WalletModal({ balance, onClose, onUpdate }) {
+            const [activeTab, setActiveTab] = useState('deposit');
+            const [amount, setAmount] = useState('');
+            const [bankDetails, setBankDetails] = useState('');
+            const [transactions, setTransactions] = useState([]);
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                loadTransactions();
+            }, []);
+
+            const loadTransactions = async () => {
+                try {
+                    const data = await api.wallet.getTransactions();
+                    setTransactions(data.transactions || []);
+                } catch (err) {
+                    console.error('Error loading transactions:', err);
+                }
+            };
+
+            const handleDeposit = async () => {
+                if (!amount || parseFloat(amount) <= 0) {
+                    alert('Please enter a valid amount');
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    await api.wallet.deposit(parseFloat(amount));
+                    alert('Deposit request submitted! Wait for admin approval.');
+                    setAmount('');
+                    loadTransactions();
+                } catch (err) {
+                    alert(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleWithdraw = async () => {
+                if (!amount || parseFloat(amount) <= 0) {
+                    alert('Please enter a valid amount');
+                    return;
+                }
+
+                if (!bankDetails) {
+                    alert('Please enter bank details');
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    await api.wallet.withdraw(parseFloat(amount), bankDetails);
+                    alert('Withdrawal request submitted! Wait for admin approval.');
+                    setAmount('');
+                    setBankDetails('');
+                    loadTransactions();
+                    onUpdate();
+                } catch (err) {
+                    alert(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-2xl font-bold">Wallet</h2>
+                            <button onClick={onClose} className="text-2xl">&times;</button>
+                        </div>
+
+                        <div className="balance-card mb-6">
+                            <p className="text-sm">Current Balance</p>
+                            <p className="text-3xl font-bold">₹{parseFloat(balance).toFixed(2)}</p>
+                        </div>
+
+                        <div className="flex gap-4 mb-6 border-b border-gray-700">
+                            <button 
+                                className={`tab-button ${activeTab === 'deposit' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('deposit')}
+                            >
+                                Deposit
+                            </button>
+                            <button 
+                                className={`tab-button ${activeTab === 'withdraw' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('withdraw')}
+                            >
+                                Withdraw
+                            </button>
+                            <button 
+                                className={`tab-button ${activeTab === 'history' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('history')}
+                            >
+                                History
+                            </button>
+                        </div>
+
+                        {activeTab === 'deposit' && (
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm mb-2">Amount (₹)</label>
+                                    <input 
+                                        type="number"
+                                        className="input-field"
+                                        value={amount}
+                                        onChange={(e) => setAmount(e.target.value)}
+                                        placeholder="Enter amount"
+                                    />
+                                </div>
+                                <button 
+                                    onClick={handleDeposit}
+                                    className="btn-primary w-full"
+                                    disabled={loading}
+                                >
+                                    {loading ? 'Processing...' : 'Request Deposit'}
+                                </button>
+                                <p className="text-sm text-gray-400">
+                                    Your deposit request will be reviewed by admin. Funds will be added once approved.
+                                </p>
+                            </div>
+                        )}
+
+                        {activeTab === 'withdraw' && (
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm mb-2">Amount (₹)</label>
+                                    <input 
+                                        type="number"
+                                        className="input-field"
+                                        value={amount}
+                                        onChange={(e) => setAmount(e.target.value)}
+                                        placeholder="Enter amount"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm mb-2">Bank Details</label>
+                                    <textarea 
+                                        className="input-field"
+                                        rows="3"
+                                        value={bankDetails}
+                                        onChange={(e) => setBankDetails(e.target.value)}
+                                        placeholder="Enter your bank account details"
+                                    />
+                                </div>
+                                <button 
+                                    onClick={handleWithdraw}
+                                    className="btn-primary w-full"
+                                    disabled={loading}
+                                >
+                                    {loading ? 'Processing...' : 'Request Withdrawal'}
+                                </button>
+                                <p className="text-sm text-gray-400">
+                                    Your withdrawal request will be reviewed by admin. Funds will be transferred once approved.
+                                </p>
+                            </div>
+                        )}
+
+                        {activeTab === 'history' && (
+                            <div className="space-y-3 max-h-96 overflow-y-auto">
+                                {transactions.length > 0 ? (
+                                    transactions.map((tx, idx) => (
+                                        <div key={idx} className="card-glass p-4">
+                                            <div className="flex justify-between items-center">
+                                                <div>
+                                                    <p className="font-semibold capitalize">{tx.type}</p>
+                                                    <p className="text-sm text-gray-400">{new Date(tx.created_at).toLocaleString()}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className={`text-lg font-bold ${tx.type === 'deposit' ? 'text-green-400' : 'text-red-400'}`}>
+                                                        {tx.type === 'deposit' ? '+' : '-'}₹{parseFloat(tx.amount).toFixed(2)}
+                                                    </p>
+                                                    <span className={`text-xs px-2 py-1 rounded ${
+                                                        tx.status === 'approved' ? 'bg-green-500/20 text-green-400' :
+                                                        tx.status === 'rejected' ? 'bg-red-500/20 text-red-400' :
+                                                        'bg-yellow-500/20 text-yellow-400'
+                                                    }`}>
+                                                        {tx.status}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="text-center text-gray-400">No transactions yet</p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App
+        function App() {
+            const [isAuthenticated, setIsAuthenticated] = useState(false);
+            const [user, setUser] = useState(null);
+            const [showSignup, setShowSignup] = useState(false);
+
+            useEffect(() => {
+                const token = localStorage.getItem('token');
+                const savedUser = localStorage.getItem('user');
+                
+                if (token && savedUser) {
+                    setUser(JSON.parse(savedUser));
+                    setIsAuthenticated(true);
+                }
+            }, []);
+
+            const handleLogin = (userData) => {
+                setUser(userData);
+                setIsAuthenticated(true);
+            };
+
+            if (!isAuthenticated) {
+                return (
+                    <div className="cricket-theme min-h-screen">
+                        {showSignup ? (
+                            <SignupForm 
+                                onSwitch={() => setShowSignup(false)}
+                                onLogin={handleLogin}
+                            />
+                        ) : (
+                            <LoginForm 
+                                onSwitch={() => setShowSignup(true)}
+                                onLogin={handleLogin}
+                            />
+                        )}
+                    </div>
+                );
+            }
+
+            return (
+                <div className="cricket-theme">
+                    <Dashboard user={user} />
+                </div>
+            );
+        }
+
+        // Render App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
